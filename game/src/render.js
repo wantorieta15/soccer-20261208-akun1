@@ -146,6 +146,16 @@ function drawPlayers(ctx, world) {
     ctx.strokeStyle = 'rgba(0,0,0,0.55)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
+    // Kit sash: a band in the team's away colour across the shirt, clipped
+    // to the body circle, so the two teams read apart at a glance instead
+    // of as plain coloured dots.
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, PLAYER_R, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = team.away;
+    ctx.fillRect(p.x - PLAYER_R, p.y - 3.5, PLAYER_R * 2, 7);
+    ctx.restore();
     // Facing tick: where the player is running.
     ctx.strokeStyle = 'rgba(255,255,255,0.9)';
     ctx.lineWidth = 2;
@@ -157,6 +167,10 @@ function drawPlayers(ctx, world) {
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    // Dark outline so the number stays readable where it crosses the sash.
+    ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+    ctx.lineWidth = 3;
+    ctx.strokeText(String(p.num), p.x, p.y + 0.5);
     ctx.fillText(String(p.num), p.x, p.y + 0.5);
     if (p.role === 'GK') {
       ctx.fillStyle = '#ffd23e';
@@ -175,25 +189,46 @@ function drawBall(ctx, world) {
   ctx.ellipse(ball.x, ball.y + 3, Math.max(2, BALL_R - h * 0.012), Math.max(1.5, BALL_R * 0.45 - h * 0.006), 0, 0, Math.PI * 2);
   ctx.fill();
   const by = ball.y - h;
+  // Loose-ball halo: a slow gold pulse while nobody owns the ball, so the
+  // eye finds it instantly after a tackle, a parry or a long pass. The
+  // pulse reads world.tick (simulation state), never the wall clock.
+  if (!ball.owner) {
+    const pulse = 0.45 + 0.25 * Math.sin(world.tick / 14);
+    ctx.strokeStyle = `rgba(255,210,62,${pulse.toFixed(3)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(ball.x, by, BALL_R + 7 + Math.sin(world.tick / 14) * 1.5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // The ball draws bigger than its physics radius (BALL_R + 2): the sim
+  // still uses BALL_R, only the picture grows, so this cannot change a
+  // bounce, a pickup or a goal. Pentagon patches make it read as a ball,
+  // not a white dot, in still images.
+  const VR = BALL_R + 2;
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.arc(ball.x, by, BALL_R, 0, Math.PI * 2);
+  ctx.arc(ball.x, by, VR, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#222222';
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.2;
   ctx.stroke();
-  // Pentagon dot + motion streak when it flies.
   ctx.fillStyle = '#222222';
   ctx.beginPath();
-  ctx.arc(ball.x, by, 2.2, 0, Math.PI * 2);
+  ctx.arc(ball.x, by, 2.4, 0, Math.PI * 2);
   ctx.fill();
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2 + 0.5;
+    ctx.beginPath();
+    ctx.arc(ball.x + Math.cos(a) * (VR - 2.5), by + Math.sin(a) * (VR - 2.5), 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
   const speed = Math.hypot(ball.vx, ball.vy);
   if (speed > 260) {
     ctx.strokeStyle = 'rgba(255,255,255,0.5)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(ball.x - (ball.vx / speed) * 22, by - (ball.vy / speed) * 22);
-    ctx.lineTo(ball.x - (ball.vx / speed) * 8, by - (ball.vy / speed) * 8);
+    ctx.moveTo(ball.x - (ball.vx / speed) * 26, by - (ball.vy / speed) * 26);
+    ctx.lineTo(ball.x - (ball.vx / speed) * (VR + 2), by - (ball.vy / speed) * (VR + 2));
     ctx.stroke();
   }
 }

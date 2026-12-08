@@ -56,6 +56,17 @@ http://localhost:8080/?shot=fulltime
 - Fixed seed RNG (`src/random.js`, mulberry32) + fixed 1/60 s timestep —
   the same seed and inputs always replay the same match. The simulation
   never uses `Math.random`, `Date.now` or `performance.now`.
+- Reviser pass (8 Dec 2026, Akun 1): keeper save window 20 → 26 px in
+  `world.js` (at ~600 px/s a shot crossed the old window in ~2 ticks, so
+  the difficulty's `gkSave` barely mattered); AI rethinks immediately on a
+  loose ball instead of holding a stale anchor plan in `ai.js`; the ball
+  draws bigger with pentagon patches plus a gold pulse while loose, and
+  players wear a kit sash in their away colour (`render.js`, render-only).
+  Measured over 10 seeded demo matches per difficulty: conversion
+  Amateur 81% → 78%, Semi-Pro 65% → 64%, Pro 53% → 41%; goals/match
+  14.3 → 10.7 / 8.9 → 10.3 / 6.2 → 4.6; chaser-passive ticks/match
+  37 → 27 / 40 → 27 / 30 → 26. Determinism re-verified: two runs write
+  byte-identical snapshots and dossiers.
 - Source split by job: `config` (numbers), `random` (seeded chance),
   `audio` (synthesized sound), `input` (keyboard + mouse), `physics`
   (ball, players, posts, goals), `ai` (pressing, runs, keeper), `world`

@@ -57,6 +57,10 @@ export function outfieldMove(world, player, rng) {
   const oppHasIt = ball.owner && ball.owner.team !== player.team;
 
   // Think in bursts: keep the last decision until the think timer lapses.
+  // Except on a loose ball: a cached anchor plan held for up to thinkTicks
+  // after the ball goes loose is what made teammates look passive while it
+  // rolled free, so a loose ball always forces a fresh decision now.
+  if (ball.owner === null) player.think = 0;
   if (player.think > 0) {
     player.think--;
     return player.plan;

@@ -183,7 +183,12 @@ function tryKeeperSave(world) {
     if (p.role !== 'GK') continue;
     const movingAtGoal = p.team === 0 ? ball.vx < -200 : ball.vx > 200;
     if (!movingAtGoal) continue;
-    if (dist(p.x, p.y, ball.x, ball.y) > 20) continue;
+    // Save window: 26 px around the keeper's body. (Was 20: at 600 px/s a
+    // shot crosses a 20 px window in ~2 ticks, so the keeper almost never
+    // got a roll at all and gkSave barely mattered — conversion ran 81%
+    // Amateur / 65% Semi-Pro over 10 seeded demo matches. 26 px lets the
+    // difficulty's save chance bite.)
+    if (dist(p.x, p.y, ball.x, ball.y) > 26) continue;
     // One roll per shot, whichever way it goes.
     ball.saveTried = true;
     if (world.rng.chance(world.difficulty.gkSave)) {
