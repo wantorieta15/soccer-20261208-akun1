@@ -1,6 +1,8 @@
 # Walta Street Cup — 5v5 Soccer
 
-![Make the best soccer game](https://make.fun/badge/best-soccer-game-20261207-1600.svg)
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/wantorieta15/soccer-20261208-akun1/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/wantorieta15/soccer-20261208-akun1/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 
 A complete, original 5-a-side street soccer game for the
 [Make the best soccer game](https://make.fun/c/best-soccer-game-20261207-1600)
